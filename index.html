@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Muscu</title>
+  <!-- App sur l'écran d'accueil (iPhone : Safari → Partager → Sur l'écran d'accueil) -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Muscu">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <!-- ?v=12 : augmente ce numéro (ici et sur les scripts en bas) à chaque mise en ligne pour que les téléphones rechargent les fichiers -->
+  <link rel="stylesheet" href="css/style.css?v=12">
+</head>
+<body>
+  <div class="app">
+    <!-- Menu : à gauche sur ordinateur, en bas sur téléphone -->
+    <aside class="sidebar">
+      <div class="brand">Muscu</div>
+      <nav class="nav">
+        <button data-view="recap" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Récap</span>
+        </button>
+        <button data-view="seance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>
+          <span>Séance</span>
+        </button>
+        <button data-view="stats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <span>Stats</span>
+        </button>
+        <button data-view="profil">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <span>Profil</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- ===== Récap (js/recap.js) ===== -->
+      <section class="view active" id="view-recap">
+        <div class="hero" id="r-hero"></div>
+
+        <div class="cards">
+          <div class="card"><span class="card-label">Poids</span><span class="card-value" id="r-poids">—</span></div>
+          <div class="card"><span class="card-label">IMC</span><span class="card-value" id="r-imc">—</span></div>
+          <div class="card"><span class="card-label">Séances cette semaine</span><span class="card-value" id="r-semaine">0</span></div>
+          <div class="card"><span class="card-label">Total de séances</span><span class="card-value" id="r-total">0</span></div>
+        </div>
+
+        <div class="block">
+          <h2>5 dernières séances</h2>
+          <div class="list" id="r-seances"></div>
+        </div>
+
+        <div class="block">
+          <h2>Les Perfs</h2>
+          <div class="list" id="r-perfs"></div>
+        </div>
+      </section>
+
+      <!-- ===== Séance (js/seance.js) ===== -->
+      <section class="view" id="view-seance">
+        <div class="muscles" id="muscles"></div>
+        <button class="btn-add" id="btn-rajouter">+ Rajouter</button>
+      </section>
+
+      <!-- ===== Stats (js/stats.js) : rempli par le code ===== -->
+      <section class="view" id="view-stats"></section>
+
+      <!-- ===== Profil (js/profil.js) ===== -->
+      <section class="view" id="view-profil">
+        <div class="account">
+          <div class="account-info">
+            <span class="account-label">Connecté en tant que</span>
+            <b id="account-email"></b>
+            <span class="sync" id="sync-status"></span>
+          </div>
+          <button class="btn-ghost" id="btn-logout">Se déconnecter</button>
+        </div>
+
+        <div class="profil-form">
+          <input type="text" id="nom" class="field" placeholder="Nom de la personne">
+          <label>Taille (cm)
+            <input type="number" id="taille" class="field" min="0" placeholder="175">
+          </label>
+        </div>
+
+        <div class="box">
+          <div class="poids-head">
+            <div><b>Poids</b> <span id="poids-actuel"></span></div>
+            <button class="btn" type="button" id="btn-poids">Ajouter</button>
+          </div>
+          <p class="erreur" id="poids-error"></p>
+          <div class="poids-list" id="poids-list"></div>
+        </div>
+
+        <div class="box">
+          <div class="cal-head">
+            <button class="cal-nav" id="cal-prev" aria-label="Mois précédent">‹</button>
+            <span id="cal-title"></span>
+            <button class="cal-nav" id="cal-next" aria-label="Mois suivant">›</button>
+          </div>
+          <div class="cal-grid cal-days">
+            <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <div class="donnees-box">
+          <span class="donnees-title">Progression</span>
+          <div class="actions">
+            <button class="btn" id="btn-import">Importer</button>
+            <button class="btn" id="btn-export">Exporter</button>
+            <input type="file" id="file-import" accept=".json,application/json" hidden>
+          </div>
+          <p class="status" id="status"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fenêtre en grand (aperçu d'une case, séance en cours, détail, ajout de poids) : remplie par le code -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="overlay-card" id="overlay-card"></div>
+  </div>
+
+  <!-- Petite question (« Supprimer ? », nom d'un exercice…) par-dessus tout : remplie par demander() dans outils.js -->
+  <div class="overlay dialogue" id="dialogue" hidden>
+    <form class="overlay-card" id="dialogue-card" novalidate></form>
+  </div>
+
+  <!-- Première visite : création du profil -->
+  <div class="overlay onboarding" id="onboarding" hidden>
+    <form class="overlay-card" id="onboarding-form">
+      <span class="eyebrow-sm">Bienvenue</span>
+      <h2>Crée ton profil</h2>
+      <p class="onboarding-text">Entre ton nom puis ta taille et ton poids pour calculer ton IMC. <br>Tu pourras les modifier plus tard dans ton profil</p>
+      <label>Nom
+        <input class="field" name="nom" required pattern=".*[^ ].*" maxlength="40" placeholder="Splokinou" autocomplete="given-name">
+      </label>
+      <div class="row">
+        <label>Taille (cm)
+          <input class="field" name="taille" type="number" inputmode="numeric" min="100" max="250" required placeholder="175">
+        </label>
+        <label>Poids (kg)
+          <input class="field" name="poids" type="number" inputmode="decimal" step="0.1" min="30" max="300" required placeholder="70">
+        </label>
+      </div>
+      <button class="btn big" type="submit">C'est tipar</button>
+    </form>
+  </div>
+
+  <!-- Connexion / création de compte (js/auth.js) -->
+  <div class="auth" id="auth" hidden>
+    <form class="auth-card" id="auth-form">
+      <h1>Muscu</h1>
+      <p class="auth-sub" id="auth-sub">Connecte-toi pour retrouver ta progression</p>
+      <div class="auth-tabs">
+        <button type="button" data-mode="login" class="active">Connexion</button>
+        <button type="button" data-mode="signup">Créer un compte</button>
+      </div>
+      <label>Email
+        <input class="field" name="email" type="email" required autocomplete="email" placeholder="splokinou@kayn.com">
+      </label>
+      <label>Mot de passe
+        <input class="field" name="password" type="password" required minlength="1" autocomplete="current-password" placeholder="jesuishomo">
+      </label>
+      <p class="erreur" id="auth-error"></p>
+      <button class="btn big" type="submit" id="auth-submit">Se connecter</button>
+    </form>
+  </div>
+
+  <!-- Scripts : l'ordre compte (chaque fichier utilise ceux du dessus). auth.js en dernier : il lance l'app après la connexion. -->
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/config.js?v=12"></script>
+  <script src="js/reglages.js?v=12"></script>
+  <script src="js/outils.js?v=12"></script>
+  <script src="js/donnees.js?v=12"></script>
+  <script src="js/recap.js?v=12"></script>
+  <script src="js/seance.js?v=12"></script>
+  <script src="js/stats.js?v=12"></script>
+  <script src="js/profil.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
+  <script src="js/auth.js?v=12"></script>
+</body>
+</html>

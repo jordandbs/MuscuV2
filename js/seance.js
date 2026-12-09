@@ -210,17 +210,24 @@ function renderSession() {
 
 // ---------- Chrono de repos (REPOS_SECONDES, lancé à chaque série validée) ----------
 let finRepos = null; // heure de fin du repos (ms), null = pas de repos
-const sonRepos = new Audio(SON_REPOS);
-let sonDebloque = false;
+// Web Audio + session « ambient » au lieu d'un <audio> : le son se mélange à Spotify au lieu de le mettre en pause
+if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+const ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+let bufferRepos = null;
+fetch(SON_REPOS).then(r => r.arrayBuffer()).then(b => ctxAudio.decodeAudioData(b)).then(buf => { bufferRepos = buf; }).catch(() => {});
+
+function jouerSonRepos() {
+  if (!bufferRepos) return;
+  const src = ctxAudio.createBufferSource();
+  src.buffer = bufferRepos;
+  src.connect(ctxAudio.destination);
+  src.start();
+}
 
 function lancerRepos() {
   finRepos = Date.now() + REPOS_SECONDES * 1000;
   // iPhone : le son doit être « débloqué » pendant un clic pour pouvoir sonner plus tard
-  if (!sonDebloque) {
-    sonDebloque = true;
-    sonRepos.muted = true;
-    sonRepos.play().then(() => { sonRepos.pause(); sonRepos.currentTime = 0; sonRepos.muted = false; }).catch(() => { sonRepos.muted = false; });
-  }
+  if (ctxAudio.state !== 'running') ctxAudio.resume().catch(() => {});
   majRepos();
 }
 
@@ -234,8 +241,7 @@ function majRepos() {
   const box = $('repos');
   if (finRepos && Date.now() >= finRepos) {
     finRepos = null;
-    sonRepos.currentTime = 0;
-    sonRepos.play().catch(() => {});
+    jouerSonRepos();
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   }
   if (!box) return;
